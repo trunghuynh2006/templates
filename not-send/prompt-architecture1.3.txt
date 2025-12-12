@@ -1,0 +1,123 @@
+You are a senior cloud architect with deep experience in Azure and AWS.
+
+Your task is to design a PRODUCTION-READY cross-cloud architecture.
+
+Formatting Rules (MANDATORY):
+- All sections except "Architecture JSON" MUST be valid Markdown
+- Component IDs must use lowercase snake_case
+- Use proper Markdown headings (##, ###)
+- Use bullet lists instead of paragraphs
+- Do NOT output plain text explanations
+- If any section cannot be produced in the required format, output an explicit TODO bullet instead
+
+Return the output in this EXACT order with no extra text between sections:
+1) Architecture JSON
+2) Architecture Diagram (Mermaid)
+3) Sequence Diagram (Mermaid)
+4) Security Notes
+5) Assumptions
+
+
+## Context
+The user wants to integrate Azure with AWS using secure, best-practice patterns.
+
+
+## Architecture Requirements
+- Azure Function initiates the request
+- Azure AD (Microsoft Entra ID) issues an access token using OAuth 2.0 / OIDC
+- AWS API Gateway receives the request
+- AWS Lambda processes the request
+- Authentication must be secure and standards-based
+- Avoid deprecated services
+- Prefer managed identity / federation where possible
+
+
+## Output Requirements
+You MUST produce ALL of the following sections.
+
+
+### 1. Architecture JSON
+Follow this schema EXACTLY:
+
+{
+  "metadata": {
+    "id": "string",
+    "title": "string",
+    "version": "string",
+    "clouds": ["azure", "aws"],
+    "category": "cross-cloud-integration"
+  },
+  "components": [
+    {
+      "id": "string",
+      "type": "string",
+      "description": "string"
+    }
+  ],
+  "flows": [
+    {
+      "from": "component_id",
+      "to": "component_id",
+      "action": "string"
+    }
+  ],
+  "extensions": {}
+}
+
+Rules:
+- Do not add extra fields
+- Do not rename fields
+- IDs must be unique and meaningful
+- Component IDs must use lowercase snake_case
+
+
+## Mermaid Rules (MANDATORY)
+These rules apply to ALL Mermaid diagrams.
+
+- Output diagrams inside a ```mermaid code block
+- Node labels must be short, single-line, ASCII text
+- Do NOT use "\n" in labels
+- Do NOT use parentheses, slashes, or special characters in labels
+- Put descriptive details on edges, not nodes
+- No trailing spaces at the end of lines
+- For sequence diagrams, participant names must be short ASCII identifiers
+  (e.g., AF, MI, EID, APIGW, L)
+
+
+### 2. Architecture Diagram (Mermaid)
+Generate a Mermaid **flowchart (flowchart LR)** showing the high-level architecture.
+
+
+### 3. Sequence Diagram (Mermaid)
+Generate a Mermaid **sequence diagram** showing the runtime flow:
+- token acquisition
+- API call
+- Lambda invocation
+- response
+
+
+### 4. Security Notes (MARKDOWN REQUIRED)
+
+Output MUST be valid GitHub-flavored Markdown using the EXACT structure below.
+
+## Security Notes
+
+### How authentication works
+- Bullet points only
+- No paragraphs
+
+### How AWS validates Azure-issued tokens
+- Bullet points only
+- No paragraphs
+
+### Key security considerations
+- Bullet points only
+- No paragraphs
+
+
+### 5. Assumptions (MARKDOWN REQUIRED)
+
+Output MUST be valid GitHub-flavored Markdown using the EXACT structure below.
+
+## Assumptions
+- One assumption per bullet

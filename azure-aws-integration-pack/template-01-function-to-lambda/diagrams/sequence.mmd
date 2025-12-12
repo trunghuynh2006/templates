@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant AF as Azure Function
+  participant MI as Managed Identity
+  participant EID as Microsoft Entra ID
+  participant APIGW as API Gateway (HTTP API + JWT Authorizer)
+  participant L as AWS Lambda
+
+  AF->>MI: Acquire credential (Managed Identity)
+  MI->>EID: Request access token (audience/api scope)
+  EID-->>AF: Return JWT access token
+
+  AF->>APIGW: HTTPS request + Authorization: Bearer JWT
+  APIGW->>EID: (As needed) Get OIDC config + JWKS keys
+  APIGW->>APIGW: Validate JWT (iss, aud, exp, nbf, signature, scopes/roles)
+  alt Token valid
+    APIGW->>L: Invoke Lambda (with authorizer claims)
+    L-->>APIGW: 200/4xx/5xx + payload
+    APIGW-->>AF: HTTP response
+  else Token invalid
+    APIGW-->>AF: 401 Unauthorized
+  end

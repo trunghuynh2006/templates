@@ -1,0 +1,9 @@
+flowchart LR
+  AF[Azure Function] -->|Managed Identity token request| MI[Azure Managed Identity]
+  MI -->|OAuth2/OIDC v2.0| EID[Microsoft Entra ID]
+  EID -->|JWT Access Token| AF
+
+  AF -->|HTTPS + Bearer JWT| APIGW[AWS API Gateway (HTTP API)\nJWT Authorizer]
+  APIGW -->|Invoke| L[AWS Lambda]
+
+  APIGW -.->|OIDC Discovery + JWKS| EID

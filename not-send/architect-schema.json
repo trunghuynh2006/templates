@@ -1,0 +1,52 @@
+{
+    "metadata": {
+        "id": "template-01",
+        "title": "Azure Function to AWS Lambda",
+        "version": "1.0",
+        "clouds": [
+            "azure",
+            "aws"
+        ],
+        "category": "cross-cloud-integration"
+    },
+    "components": [
+        {
+            "id": "azure_function",
+            "type": "AzureFunction",
+            "description": "Receives request and sends data to AWS"
+        },
+        {
+            "id": "azure_ad",
+            "type": "AzureADApp",
+            "description": "Issues access tokens"
+        },
+        {
+            "id": "api_gateway",
+            "type": "AWSApiGateway",
+            "description": "Receives authenticated requests"
+        },
+        {
+            "id": "lambda",
+            "type": "AWSLambda",
+            "description": "Processes request"
+        }
+    ],
+    "flows": [
+        {
+            "from": "azure_function",
+            "to": "azure_ad",
+            "action": "Request token"
+        },
+        {
+            "from": "azure_function",
+            "to": "api_gateway",
+            "action": "Call API with token"
+        },
+        {
+            "from": "api_gateway",
+            "to": "lambda",
+            "action": "Invoke Lambda"
+        }
+    ],
+    "extensions": {}
+}

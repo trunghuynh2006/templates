@@ -1,0 +1,84 @@
+{
+  "metadata": {
+    "id": "template-01",
+    "title": "Azure Function → AWS API Gateway → Lambda (Microsoft Entra ID JWT)",
+    "version": "1.0",
+    "clouds": ["azure", "aws"],
+    "category": "cross-cloud-integration"
+  },
+  "components": [
+    {
+      "id": "azure_function",
+      "type": "AzureFunction",
+      "description": "Initiates outbound request to AWS; uses Managed Identity to acquire an Entra ID access token"
+    },
+    {
+      "id": "azure_managed_identity",
+      "type": "AzureManagedIdentity",
+      "description": "System- or user-assigned identity for Azure Function; authorized to request tokens for the Entra ID protected resource"
+    },
+    {
+      "id": "entra_id",
+      "type": "AzureEntraID",
+      "description": "Microsoft Entra ID (Azure AD) token issuer using OAuth2/OIDC (v2.0 endpoints)"
+    },
+    {
+      "id": "entra_resource_app",
+      "type": "AzureEntraIDApp",
+      "description": "Entra ID App Registration representing the AWS API as a protected resource (scopes/app roles, audience)"
+    },
+    {
+      "id": "aws_api_gateway_http_api",
+      "type": "AWSApiGateway",
+      "description": "API Gateway HTTP API with JWT Authorizer configured for Entra ID issuer and audience"
+    },
+    {
+      "id": "aws_lambda",
+      "type": "AWSLambda",
+      "description": "Business logic handler; trusts API Gateway authorizer context and performs request processing"
+    }
+  ],
+  "flows": [
+    {
+      "from": "azure_function",
+      "to": "azure_managed_identity",
+      "action": "Uses Managed Identity credential to request an access token for the Entra protected resource"
+    },
+    {
+      "from": "azure_managed_identity",
+      "to": "entra_id",
+      "action": "Requests OAuth2 access token (v2.0) for audience/api scope of the resource app"
+    },
+    {
+      "from": "entra_id",
+      "to": "azure_function",
+      "action": "Returns signed JWT access token (iss/aud/exp/scp or roles)"
+    },
+    {
+      "from": "azure_function",
+      "to": "aws_api_gateway_http_api",
+      "action": "Calls HTTPS endpoint with Authorization: Bearer <JWT>"
+    },
+    {
+      "from": "aws_api_gateway_http_api",
+      "to": "entra_id",
+      "action": "Fetches OIDC metadata and JWKS (as needed) to validate token signature and claims"
+    },
+    {
+      "from": "aws_api_gateway_http_api",
+      "to": "aws_lambda",
+      "action": "Invokes Lambda only if JWT validation passes; passes claims to Lambda context"
+    },
+    {
+      "from": "aws_lambda",
+      "to": "aws_api_gateway_http_api",
+      "action": "Returns response payload/status"
+    },
+    {
+      "from": "aws_api_gateway_http_api",
+      "to": "azure_function",
+      "action": "Returns HTTP response to caller"
+    }
+  ],
+  "extensions": {}
+}

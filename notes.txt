@@ -1,0 +1,6 @@
+Azure → AWS Integration Templates (Serverless Edition)
+
+
+This pack provides 5 production-ready Azure → AWS integration templates, including architecture diagrams, sequence diagrams, IaC (Bicep + CloudFormation/Terraform), and documentation.
+
+Each template has been designed to solve real-world cross-cloud integration problems and is intended for developers and architects who want reliable, tested starting points.
